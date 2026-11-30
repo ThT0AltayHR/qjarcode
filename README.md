@@ -1,3 +1,1 @@
 # QJar~Coder
-
-Kuruluyor...
