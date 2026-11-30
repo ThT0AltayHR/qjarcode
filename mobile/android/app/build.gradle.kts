@@ -15,7 +15,7 @@ if (keyPropsFile.exists()) keyPropsFile.inputStream().use { keyProps.load(it) }
 
 android {
     namespace = "com.qjarcode.app"
-    compileSdk = maxOf(flutter.compileSdkVersion, 36)
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
