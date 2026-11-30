@@ -60,7 +60,7 @@ export async function homePage(env: Env, L: Lang) {
     ["phone", "Mobil bulut kontrol", "Mobile cloud control", "Sohbetleri telefondan canlı izle, izinleri onayla, dosyaları indir, görev gönder.", "Follow chats live from your phone, approve permissions, download files, send tasks."],
     ["puzzle", "Skiller", "Skills", "BrainKit 3.7 yerleşik; git'ten skill ekle, yapay zekâya yeni skill yazdır.", "BrainKit 3.7 built in; add skills from git or let the AI author new ones.", true],
     ["users", "Alt ajanlar", "Subagents", "Büyük işleri paralel alt ajanlara böl; her biri kendi bağlamıyla çalışır.", "Split big jobs across parallel subagents, each with its own context."],
-    ["clock", "Zamancı", "Zamancı scheduler", "\"Yarın 12:00'de şunu yap\" — zamanlanmış ve tekrarlanan görevler.", "\"Do this tomorrow at 12:00\" — scheduled and recurring tasks.", true],
+    ["clock", "Zamancı", "Zamancı scheduler", "“Yarın 12:00'de şunu yap” — zamanlanmış ve tekrarlanan görevler.", "“Do this tomorrow at 12:00” — scheduled and recurring tasks.", true],
     ["qr", "QR ile giriş", "QR login", "Terminalde şifre yazmadan, telefonla tek dokunuşta giriş.", "Sign in on the terminal with one tap on your phone — no password typing."],
     ["shield", "2FA & güvenlik", "2FA & security", "Google Authenticator uyumlu iki adımlı doğrulama, hash'li oturumlar.", "Google Authenticator compatible 2FA, hashed sessions.", true],
   ];
@@ -231,7 +231,7 @@ export async function featuresPage(env: Env, L: Lang) {
       ["Hafıza", "Memory", "Yapay zekânın hatırlamasını istediklerin.", "Things you want the AI to remember."]]],
     ["clock", T(L, "Zamancı & bildirimler", "Zamancı & notifications"), T(L, "Görevler zamanında, bildirimler kişisel.", "Tasks on time, notifications personal."), [
       ["Zamanlanmış görevler", "Scheduled tasks", "Tek seferlik, günlük, haftalık.", "One-off, daily, weekly."],
-      ["Kişisel bildirimler", "Personal notifications", "\"Muhammed, dünkü model eğitimine devam edelim mi?\"", "\"Muhammed, shall we continue yesterday's training?\""],
+      ["Kişisel bildirimler", "Personal notifications", "“Ali, dünkü model eğitimine devam edelim mi?”", "“Ali, shall we continue yesterday’s training?”"],
       ["Saat dilimi", "Timezones", "Her görev kendi saat dilimiyle.", "Every task keeps its timezone."],
       ["Teslim garantisi", "Delivery", "Terminal açılınca bekleyen görevler teslim edilir.", "Pending tasks are delivered when the terminal comes online."]]],
     ["shield", T(L, "Güvenlik", "Security"), T(L, "Hesabın ve kodun güvende.", "Your account and code stay safe."), [
@@ -279,7 +279,7 @@ ${downloadSection(L, rel)}
     <div class="glass panel"><h2>${icon("android")}${T(L, "Android kurulumu", "Android setup")}</h2>
       <div class="steps">
         <div class="step glass"><h3>${T(L, "APK'yı indir", "Download the APK")}</h3><p>${T(L, "Yukarıdaki düğmeyle en son sürümü indir.", "Download the latest build with the button above.")}</p></div>
-        <div class="step glass"><h3>${T(L, "Yüklemeye izin ver", "Allow install")}</h3><p>${T(L, "Android sorarsa \"Bilinmeyen uygulamaları yükle\" iznini ver. Uygulama sonraki güncellemeleri kendisi indirir.", "If Android asks, allow \"Install unknown apps\". The app downloads future updates itself.")}</p></div>
+        <div class="step glass"><h3>${T(L, "Yüklemeye izin ver", "Allow install")}</h3><p>${T(L, "Android sorarsa “Bilinmeyen uygulamaları yükle” iznini ver. Uygulama sonraki güncellemeleri kendisi indirir.", "If Android asks, allow “Install unknown apps”. The app downloads future updates itself.")}</p></div>
         <div class="step glass"><h3>${T(L, "Terminali eşleştir", "Pair your terminal")}</h3><p>${T(L, "Profil → Terminal eşleştir: Terminal ID + PIN.", "Profile → Pair terminal: Terminal ID + PIN.")}</p></div>
       </div></div>
   </div>
@@ -431,7 +431,7 @@ export function trainingPage(env: Env, L: Lang) {
       <tr><td>NVIDIA GPU (CUDA), 8 GB+</td><td>~50–150M</td><td>${T(L, "30 dk – 3 saat", "30 min – 3 hours")}</td></tr>
     </tbody></table></div>
   <p class="muted" style="margin-top:14px;font-size:.9rem">${T(L, "Süreler veri miktarına ve ayarlara göre değişir; tahminidir.", "Times depend on data and settings; rough estimates.")}</p>
-  <div class="cta glass glass-hi" style="margin-top:40px"><div><h2 style="font-size:1.6rem">${T(L, "\"Modelin ~/benim-modelim.gguf konumunda. Artık istediğin gibi kullanabilirsin.\"", "\"Your model is at ~/my-model.gguf. Use it however you like.\"")}</h2><p class="muted">${T(L, "— QJC, eğitim bittiğinde", "— QJC, when training finishes")}</p></div><img src="/img/m/success.webp" alt="" width="240" height="240" loading="lazy"></div>
+  <div class="cta glass glass-hi" style="margin-top:40px"><div><h2 style="font-size:1.6rem">${T(L, "“Modelin ~/benim-modelim.gguf konumunda. Artık istediğin gibi kullanabilirsin.”", "“Your model is at ~/my-model.gguf. Use it however you like.”")}</h2><p class="muted">${T(L, "— QJC, eğitim bittiğinde", "— QJC, when training finishes")}</p></div><img src="/img/m/success.webp" alt="" width="240" height="240" loading="lazy"></div>
 </div></section>`;
   return page({ lang: L, siteUrl: env.SITE_URL, title: T(L, "Model eğitimi rehberi — Sıfırdan GGUF | QJarCode", "Model training guide — GGUF from scratch | QJarCode"), description: T(L, "QJarCode ile kendi dil modelini sıfırdan eğit: tokenizer, llama mimarisi, PyTorch/numpy, GGUF (F16/Q8_0) dışa aktarım ve test.", "Train your own language model from scratch with QJarCode: tokenizer, llama architecture, PyTorch/numpy, GGUF (F16/Q8_0) export and testing."), path: href("training", L), altPath: href("training", other(L)), active: "training", body, jsonld: [{ "@context": "https://schema.org", "@type": "HowTo", name: T(L, "QJarCode ile sıfırdan model eğitimi", "Train a model from scratch with QJarCode"), step: steps.map(([a, b, c, d]) => ({ "@type": "HowToStep", name: T(L, a, b), text: T(L, c, d) })) }] });
 }

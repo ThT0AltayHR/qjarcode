@@ -61,7 +61,20 @@ export function renderMarkdown(md: string, opts: { stripH1?: boolean } = {}): st
     }
     if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
       flush();
-      const cells = (r: string) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const cells = (r: string) => {
+        const t = r.trim().replace(/^\|/, "").replace(/\|$/, "");
+        const out: string[] = [];
+        let cur = "", inCode = false;
+        for (let k = 0; k < t.length; k++) {
+          const ch = t[k];
+          if (ch === "\\" && t[k + 1] === "|") { cur += "|"; k++; continue; }
+          if (ch === "`") inCode = !inCode;
+          if (ch === "|" && !inCode) { out.push(cur.trim()); cur = ""; continue; }
+          cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
       const head = cells(l);
       i += 2;
       const rows: string[][] = [];
