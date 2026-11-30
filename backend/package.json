@@ -1,0 +1,21 @@
+{
+  "name": "qjc-backend",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node scripts/build-skills.mjs ../../brainkit/QJar-Coder-BrainKit-3.7 && node scripts/build-static.mjs",
+    "typecheck": "tsc -p .",
+    "deploy": "node scripts/build-static.mjs && wrangler deploy",
+    "migrate": "wrangler d1 migrations apply qjc-db --remote"
+  },
+  "license": "SEE LICENSE IN ../LICENSE",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "private": true
+}
