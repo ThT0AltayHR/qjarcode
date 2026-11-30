@@ -1,0 +1,250 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android.yml"
+    tags: ["v*"]
+  pull_request:
+    paths: ["mobile/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+  # SHA-256 of the QJarCode release signing certificate. Every release must be
+  # signed with this key, otherwise in-app updates cannot install over the old app.
+  RELEASE_CERT_SHA256: "6c98f87e50ea8bb26874e9d52d7ee4957dc2886a573abed344bb58a6ed5bdee8"
+
+jobs:
+  build:
+    name: Analyze, test, build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      code: ${{ steps.ver.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            V="${GITHUB_REF#refs/tags/v}"
+          else
+            V="$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')"
+          fi
+          # versionCode strictly increases with every CI run (and therefore every release)
+          C=$(( 100 + GITHUB_RUN_NUMBER ))
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "code=$C" >> "$GITHUB_OUTPUT"
+          echo "Building $V ($C)"
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Tests
+        run: flutter test
+
+      - name: Release signing config
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/qjc-release.jks
+            printf 'storeFile=qjc-release.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' "$KS_PASS" "$KEY_PASS" "$KEY_ALIAS" > android/key.properties
+            echo "Release keystore configured."
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 missing - building with debug signing (cannot be published)."
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "::error::Release keystore required for tags"; exit 1; fi
+          fi
+
+      - name: Build release APK (universal)
+        run: |
+          flutter build apk --release \
+            --build-name="${{ steps.ver.outputs.version }}" \
+            --build-number="${{ steps.ver.outputs.code }}"
+          cp build/app/outputs/flutter-apk/app-release.apk ../QJarCode.apk
+          ls -la ../QJarCode.apk
+
+      - name: Verify signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs ../QJarCode.apk | tee ../signing.txt
+          "$BT/aapt2" dump badging ../QJarCode.apk | head -3 | tee ../badging.txt
+          if [ -f android/key.properties ]; then
+            got=$(grep -i "SHA-256 digest" ../signing.txt | head -1 | awk '{print $NF}' | tr 'A-F' 'a-f')
+            echo "cert sha256: $got"
+            [ "$got" = "$RELEASE_CERT_SHA256" ] || { echo "::error::APK signed with an unexpected key ($got)"; exit 1; }
+          fi
+          sha256sum ../QJarCode.apk | awk '{print $1}' > ../QJarCode.apk.sha256
+          echo "APK size: $(stat -c %s ../QJarCode.apk) bytes, sha256 $(cat ../QJarCode.apk.sha256)"
+          rm -f android/qjc-release.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QJarCode-apk
+          path: |
+            QJarCode.apk
+            QJarCode.apk.sha256
+            signing.txt
+            badging.txt
+          retention-days: 30
+
+  emulator:
+    name: Emulator smoke test (API ${{ matrix.api }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 24
+            target: default
+          - api: 34
+            target: google_apis
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: QJarCode-apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Write smoke script
+        run: |
+          cat > smoke.sh <<'EOS'
+          set -x
+          PKG=com.qjarcode.app
+          mkdir -p shots
+          adb wait-for-device
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install -r -g QJarCode.apk || adb install -r QJarCode.apk
+          adb shell pm list packages | grep -q "$PKG" || { echo "install failed"; exit 1; }
+          adb logcat -c
+          adb shell am start -W -n $PKG/.MainActivity
+          sleep 12
+          adb exec-out screencap -p > shots/01_intro_api${API}.png
+          sleep 6
+          adb exec-out screencap -p > shots/02_intro_full_api${API}.png
+          PID=$(adb shell pidof $PKG | tr -d '\r')
+          echo "pid=$PID"
+          # Try to open the sign-up screen through the accessibility tree
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml shots/ui_api${API}.xml >/dev/null 2>&1
+          B=$(grep -o 'content-desc="Kayıt Ol"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' shots/ui_api${API}.xml 2>/dev/null | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+          if [ -z "$B" ]; then
+            B=$(grep -o 'Kayıt Ol[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' shots/ui_api${API}.xml 2>/dev/null | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+          fi
+          if [ -n "$B" ]; then
+            read X1 Y1 X2 Y2 <<< $(echo "$B" | tr -d '[]' | tr ',' ' ')
+            adb shell input tap $(( (X1+X2)/2 )) $(( (Y1+Y2)/2 ))
+            sleep 5
+            adb exec-out screencap -p > shots/03_signup_api${API}.png
+            adb shell input keyevent 4
+            sleep 3
+          fi
+          adb exec-out screencap -p > shots/04_after_api${API}.png
+          adb logcat -d > shots/logcat_api${API}.txt
+          PID2=$(adb shell pidof $PKG | tr -d '\r')
+          echo "pid after=$PID2"
+          if grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" shots/logcat_api${API}.txt; then echo "CRASH detected"; exit 1; fi
+          [ -n "$PID2" ] || { echo "app process not running"; exit 1; }
+          echo "SMOKE OK"
+          EOS
+          chmod +x smoke.sh
+
+      - name: Run emulator + smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          API: ${{ matrix.api }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disk-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash ./smoke.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-api${{ matrix.api }}
+          path: shots/
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: QJarCode-apk
+      - name: Release notes
+        run: |
+          SHA=$(cat QJarCode.apk.sha256)
+          cat > notes.md <<EOF
+          ## QJar~Coder ${{ needs.build.outputs.version }} (Android)
+
+          Android 7.0 (API 24) → Android 16. Telefonuna **QJarCode.apk** dosyasını indirip kur. Sonraki sürümler uygulama içinden otomatik güncellenir.
+
+          ### Türkçe
+          - Premium cam (liquid-glass) arayüz, macOS tarzı dock, animasyonlu QJC maskotları
+          - Terminal sohbetleri canlı, görev gönderme, izin kartları, kod önizleme, dosya indirme
+          - QR ile CLI girişi onaylama, terminal eşleştirme, Zamancı ile zamanlanmış görevler
+          - Bildirimler ve otomatik güncelleme
+
+          ### English
+          - Premium liquid-glass UI, macOS-style dock, animated QJC mascots
+          - Live terminal chats, remote tasks, permission cards, code previews, file downloads
+          - QR approval for CLI login, terminal pairing, scheduled tasks with Zamancı
+          - Notifications and in-app auto-update
+
+          version_code: ${{ needs.build.outputs.code }}
+          sha256: \`$SHA\`
+          EOF
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: QJar~Coder ${{ needs.build.outputs.version }}
+          body_path: notes.md
+          files: QJarCode.apk
+          make_latest: "true"
