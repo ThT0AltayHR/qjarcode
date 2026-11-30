@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/agent_state.schema.json",
+  "title": "QJC Agent State",
+  "type": "object",
+  "required": [
+    "task_id",
+    "state",
+    "goal"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "idle",
+        "understanding",
+        "inspecting",
+        "planning",
+        "waiting_approval",
+        "executing",
+        "verifying",
+        "recovering",
+        "reporting",
+        "blocked"
+      ]
+    },
+    "goal": {
+      "type": "string"
+    },
+    "current_step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pending_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_checkpoint": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

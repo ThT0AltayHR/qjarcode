@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/memory_record.schema.json",
+  "title": "QJC Memory Record",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "content",
+    "source",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "project_profile",
+        "decision",
+        "constraint",
+        "known_issue",
+        "task_checkpoint"
+      ]
+    },
+    "content": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "confirmed",
+        "inferred"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "last_verified": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sensitive": {
+      "const": false
+    },
+    "superseded_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/tool_result.schema.json",
+  "title": "QJC Tool Result",
+  "type": "object",
+  "required": [
+    "tool",
+    "status",
+    "observed_at"
+  ],
+  "properties": {
+    "tool": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "success",
+        "error",
+        "timeout",
+        "denied",
+        "cancelled",
+        "not_executed"
+      ]
+    },
+    "observed_at": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "duration_ms": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "stdout_summary": {
+      "type": "string"
+    },
+    "stderr_summary": {
+      "type": "string"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "affected_resources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

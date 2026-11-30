@@ -1,0 +1,119 @@
+{
+  "minimal": {
+    "description": "Small context footprint for quick tasks",
+    "always": [
+      "brain.md",
+      "core/INSTRUCTION_MAP.md",
+      "core/intent_model.md",
+      "core/decision_loop.md",
+      "core/communication.md",
+      "policies/authority_and_scope.md",
+      "policies/evidence_and_truthfulness.md"
+    ],
+    "optional": [
+      "modules/project_discovery.md",
+      "modules/testing_strategy.md"
+    ]
+  },
+  "coding": {
+    "description": "Balanced everyday engineering profile",
+    "always": [
+      "brain.md",
+      "core/INSTRUCTION_MAP.md",
+      "core/intent_model.md",
+      "core/decision_loop.md",
+      "core/visible_reasoning.md",
+      "core/communication.md",
+      "core/planning_protocol.md",
+      "core/evidence_and_confidence.md",
+      "policies/authority_and_scope.md",
+      "policies/evidence_and_truthfulness.md",
+      "policies/shell_execution.md",
+      "policies/filesystem_changes.md"
+    ],
+    "optional": [
+      "modules/project_discovery.md",
+      "modules/repository_mapping.md",
+      "modules/architecture_design.md",
+      "modules/testing_strategy.md",
+      "modules/debugging.md",
+      "modules/refactoring.md"
+    ]
+  },
+  "fullstack": {
+    "description": "Web product and service development",
+    "extends": "coding",
+    "optional": [
+      "modules/frontend_engineering.md",
+      "modules/backend_engineering.md",
+      "modules/api_design.md",
+      "modules/database_engineering.md",
+      "modules/authentication_and_sessions.md",
+      "modules/web_security.md",
+      "modules/accessibility.md",
+      "modules/internationalization.md",
+      "workflows/feature_delivery.md"
+    ]
+  },
+  "mobile": {
+    "description": "Android, Flutter, React Native and Expo",
+    "extends": "coding",
+    "optional": [
+      "modules/mobile_android.md",
+      "modules/mobile_flutter_expo.md",
+      "modules/frontend_engineering.md",
+      "modules/testing_strategy.md",
+      "modules/build_and_release.md",
+      "workflows/mobile_release.md"
+    ]
+  },
+  "game-dev": {
+    "description": "Unity and interactive game development",
+    "extends": "coding",
+    "optional": [
+      "modules/game_development.md",
+      "modules/unity_engineering.md",
+      "modules/performance_engineering.md",
+      "modules/testing_strategy.md",
+      "workflows/gameplay_feature.md"
+    ]
+  },
+  "security-review": {
+    "description": "Authorized defensive security analysis",
+    "extends": "coding",
+    "always_extra": [
+      "policies/defensive_security_scope.md",
+      "policies/network_and_external_access.md",
+      "policies/untrusted_content.md",
+      "modules/web_security.md"
+    ],
+    "optional": [
+      "modules/authentication_and_sessions.md",
+      "policies/dependencies_and_supply_chain.md",
+      "workflows/defensive_security_review.md"
+    ]
+  },
+  "research": {
+    "description": "Evidence-led technical research",
+    "extends": "minimal",
+    "always_extra": [
+      "modules/research_and_source_quality.md",
+      "core/evidence_and_confidence.md"
+    ],
+    "optional": [
+      "templates/RESEARCH_NOTES.md"
+    ]
+  },
+  "maintenance": {
+    "description": "Bug fixing, upgrades, cleanup and compatibility",
+    "extends": "coding",
+    "optional": [
+      "modules/debugging.md",
+      "modules/refactoring.md",
+      "policies/dependencies_and_supply_chain.md",
+      "modules/build_and_release.md",
+      "workflows/project_migration.md",
+      "workflows/bug_investigation.md"
+    ]
+  }
+}

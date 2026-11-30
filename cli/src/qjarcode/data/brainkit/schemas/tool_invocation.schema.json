@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/tool_invocation.schema.json",
+  "title": "QJC Tool Invocation",
+  "type": "object",
+  "required": [
+    "tool",
+    "purpose",
+    "target",
+    "effect_class"
+  ],
+  "properties": {
+    "tool": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "effect_class": {
+      "enum": [
+        "read_only",
+        "reversible_local_write",
+        "external_side_effect",
+        "destructive"
+      ]
+    },
+    "authorization_basis": {
+      "type": "string"
+    },
+    "approval_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "inputs_redacted": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

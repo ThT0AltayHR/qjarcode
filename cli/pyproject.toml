@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qjarcode"
+version = "1.0.0"
+description = "QJar~Coder (QJC) — your AI terminal companion: agentic coding TUI, cloud + mobile sync, BrainKit skills, and train-your-own GGUF models."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Muhammed (ThT0AltayHR)" }]
+keywords = ["ai", "coding-agent", "terminal", "tui", "cli", "gemini", "llm", "gguf", "llama", "qjc", "qjarcode"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: Other/Proprietary License",
+    "Natural Language :: Turkish",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Operating System :: Android",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "textual>=0.86",
+    "rich>=13.7",
+    "qrcode>=7.4",
+    "tzdata; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+train = ["numpy>=1.22", "torch>=2.1", "tokenizers>=0.15", "gguf>=0.10"]
+lite = ["numpy>=1.22"]
+llama = ["llama-cpp-python>=0.2.80"]
+all = ["numpy>=1.22", "torch>=2.1", "tokenizers>=0.15", "gguf>=0.10", "llama-cpp-python>=0.2.80", "psutil>=5.9"]
+dev = ["pytest>=7", "pytest-asyncio>=0.23", "numpy>=1.22", "tokenizers>=0.15", "gguf>=0.10"]
+
+[project.scripts]
+qjc = "qjarcode.main:main"
+qjarcode = "qjarcode.main:main"
+
+[project.urls]
+Homepage = "https://qjc.qjarcode.workers.dev"
+Documentation = "https://qjc.qjarcode.workers.dev/belgeler"
+Repository = "https://github.com/ThT0AltayHR/qjarcode"
+PyPI = "https://pypi.org/project/qjarcode/"
+Issues = "https://github.com/ThT0AltayHR/qjarcode/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qjarcode"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/qjarcode", "tests", "README.md", "LICENSE", "pyproject.toml"]
+exclude = ["**/__pycache__"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["slow: long-running (training)", "network: needs internet"]

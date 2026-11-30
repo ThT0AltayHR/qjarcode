@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/risk_assessment.schema.json",
+  "title": "QJC Risk Assessment",
+  "type": "object",
+  "required": [
+    "operation",
+    "impact",
+    "reversibility",
+    "approval_required"
+  ],
+  "properties": {
+    "operation": {
+      "type": "string"
+    },
+    "impact": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "reversibility": {
+      "enum": [
+        "easy",
+        "partial",
+        "difficult",
+        "irreversible"
+      ]
+    },
+    "scope": {
+      "type": "string"
+    },
+    "mitigations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_required": {
+      "type": "boolean"
+    },
+    "backup_or_rollback": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

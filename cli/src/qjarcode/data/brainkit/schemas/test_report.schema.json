@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/test_report.schema.json",
+  "title": "QJC Test Report",
+  "type": "object",
+  "required": [
+    "name",
+    "level",
+    "status"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "static",
+        "lint",
+        "typecheck",
+        "unit",
+        "component",
+        "integration",
+        "contract",
+        "e2e",
+        "device",
+        "performance",
+        "security",
+        "staging",
+        "production_health"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked",
+        "not_run",
+        "partial"
+      ]
+    },
+    "command_or_procedure": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "string"
+    },
+    "expected": {
+      "type": "string"
+    },
+    "observed": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

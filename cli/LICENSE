@@ -1,0 +1,37 @@
+QJarCode Proprietary License
+Copyright (c) 2026 Muhammed (GitHub: ThT0AltayHR). All rights reserved.
+
+1. Grant. You are granted a free, non-exclusive, non-transferable, revocable license to install and
+   use the QJar~Coder software ("qjarcode", "QJC", including the CLI, its bundled BrainKit content,
+   assets and documentation, the "Software") for personal or commercial purposes.
+
+2. Restrictions. You may NOT, without prior written permission from the copyright holder:
+   (a) copy, redistribute, sublicense, sell, rent or publish the Software or any part of it, except
+       installing it from the official channels (PyPI package "qjarcode", the official GitHub
+       repository releases, or https://qjc.qjarcode.workers.dev);
+   (b) modify, translate, adapt or create derivative works of the Software;
+   (c) decompile, reverse engineer or attempt to extract source code beyond what applicable law
+       expressly permits;
+   (d) remove or alter any copyright, trademark or license notices;
+   (e) use the QJar~Coder / QJC names, logos or mascots to endorse other products.
+   The source being publicly visible is for distribution and transparency only and does not grant
+   any right to reuse it.
+
+3. Your content. Code, files and models you create with the Software (including GGUF models you train
+   with /train) belong to you. You are responsible for having the rights to any data you train on.
+
+4. Online services. Cloud features (accounts, sync, AI proxy, mobile pairing) are provided "as is"
+   and may change, be rate-limited or be discontinued at any time.
+
+5. Third-party components. The Software depends on third-party open-source packages that remain
+   under their own licenses.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+7. Termination. This license terminates automatically if you breach it; you must then stop using
+   and delete the Software.
+
+Contact: https://github.com/ThT0AltayHR/qjarcode

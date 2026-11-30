@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qjc.local/schemas/decision_record.schema.json",
+  "title": "QJC Decision Record",
+  "type": "object",
+  "required": [
+    "id",
+    "context",
+    "decision",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "context": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "consequences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "date": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
