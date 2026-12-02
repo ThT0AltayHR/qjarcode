@@ -99,16 +99,36 @@ def main():
         sh("input", "tap", str(x), str(y)); return
     if a[0] == "field":
         idx, text = int(a[1]), a[2]
-        root = dump()
-        if dismiss_system_dialogs(root):
+
+        def fields():
             root = dump()
-        fields = sorted([(bounds(n), n) for n in root.iter("node") if "EditText" in (n.get("class") or "") and bounds(n)], key=lambda t: t[0][1])
-        if len(fields) <= idx:
-            print(f"ui: only {len(fields)} text fields"); sys.exit(1)
-        x, y = center(fields[idx][0])
-        sh("input", "tap", str(x), str(y)); time.sleep(0.8)
-        sh("input", "text", text.replace(" ", "%s"))
-        print(f"ui: typed into field {idx}"); return
+            if dismiss_system_dialogs(root):
+                root = dump()
+            return sorted([(bounds(n), n) for n in root.iter("node") if "EditText" in (n.get("class") or "") and bounds(n)], key=lambda t: t[0][1])
+
+        fs = fields()
+        if len(fs) <= idx:
+            print(f"ui: only {len(fs)} text fields"); sys.exit(1)
+        x, y = center(fs[idx][0])
+        # `input text` drops characters on newer emulators when a long string is
+        # sent at once, so type in short chunks and verify the field afterwards.
+        for attempt in range(3):
+            sh("input", "tap", str(x), str(y)); time.sleep(0.8)
+            sh("input", "keyevent", "KEYCODE_MOVE_END")
+            sh("input", "keyevent", *(["KEYCODE_DEL"] * (len(text) + 8)))
+            step = 6 if attempt == 0 else 3
+            for i in range(0, len(text), step):
+                sh("input", "text", text[i:i + step].replace(" ", "%s"))
+                time.sleep(0.25 if attempt == 0 else 0.6)
+            time.sleep(0.6)
+            fs = fields()
+            got = (fs[idx][1].get("text") or "") if len(fs) > idx else ""
+            is_pw = len(fs) > idx and fs[idx][1].get("password") == "true"
+            ok = (len(got) == len(text)) if is_pw else (got == text)
+            if ok:
+                print(f"ui: typed into field {idx} (attempt {attempt + 1})"); return
+            print(f"ui: field {idx} has {len(got)} chars, expected {len(text)} - retyping")
+        print(f"ui: could not type into field {idx}"); sys.exit(1)
     print(__doc__); sys.exit(2)
 
 

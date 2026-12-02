@@ -64,6 +64,8 @@ class ApiClient {
       throw ApiException(0, 'timeout', 'Sunucu yanıt vermedi (zaman aşımı).');
     } on SocketException {
       throw ApiException(0, 'network', 'İnternet bağlantısı yok.');
+    } on TlsException {
+      throw ApiException(0, 'tls', 'Güvenli bağlantı kurulamadı. Cihazının tarih ve saatini kontrol et.');
     } on http.ClientException catch (e) {
       throw ApiException(0, 'network', e.message);
     }
