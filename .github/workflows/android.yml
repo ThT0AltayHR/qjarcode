@@ -212,9 +212,21 @@ jobs:
           sha256: \`$SHA\`
           EOF
           cat notes.md
+          # Machine-readable manifest read by the website/API (download CDN, no API rate limit)
+          python3 - "$SHA" "$SIZE" <<'PY'
+          import json, sys
+          v = "${{ needs.build.outputs.version }}"
+          json.dump({"version": v, "version_code": int("${{ needs.build.outputs.code }}"), "size": int(sys.argv[2]),
+                     "sha256": sys.argv[1], "apk": "QJarCode.apk",
+                     "url": f"https://github.com/${{ github.repository }}/releases/download/v{v}/QJarCode.apk"},
+                    open("release.json", "w"), indent=1)
+          PY
+          cat release.json
       - uses: softprops/action-gh-release@v2
         with:
           name: QJar~Coder ${{ needs.build.outputs.version }}
           body_path: notes.md
-          files: QJarCode.apk
+          files: |
+            QJarCode.apk
+            release.json
           make_latest: "true"
