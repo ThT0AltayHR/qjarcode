@@ -141,49 +141,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Write smoke script
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: mobile/tool
+
+      - name: Seed a CI test account (live backend)
         run: |
-          cat > smoke.sh <<'EOS'
-          set -x
-          PKG=com.qjarcode.app
-          mkdir -p shots
-          adb wait-for-device
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb install -r -g QJarCode.apk || adb install -r QJarCode.apk
-          adb shell pm list packages | grep -q "$PKG" || { echo "install failed"; exit 1; }
-          adb logcat -c
-          adb shell am start -W -n $PKG/.MainActivity
-          sleep 12
-          adb exec-out screencap -p > shots/01_intro_api${API}.png
-          sleep 6
-          adb exec-out screencap -p > shots/02_intro_full_api${API}.png
-          PID=$(adb shell pidof $PKG | tr -d '\r')
-          echo "pid=$PID"
-          # Try to open the sign-up screen through the accessibility tree
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml shots/ui_api${API}.xml >/dev/null 2>&1
-          B=$(grep -o 'content-desc="Kayıt Ol"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' shots/ui_api${API}.xml 2>/dev/null | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
-          if [ -z "$B" ]; then
-            B=$(grep -o 'Kayıt Ol[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' shots/ui_api${API}.xml 2>/dev/null | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
-          fi
-          if [ -n "$B" ]; then
-            read X1 Y1 X2 Y2 <<< $(echo "$B" | tr -d '[]' | tr ',' ' ')
-            adb shell input tap $(( (X1+X2)/2 )) $(( (Y1+Y2)/2 ))
-            sleep 5
-            adb exec-out screencap -p > shots/03_signup_api${API}.png
-            adb shell input keyevent 4
-            sleep 3
-          fi
-          adb exec-out screencap -p > shots/04_after_api${API}.png
-          adb logcat -d > shots/logcat_api${API}.txt
-          PID2=$(adb shell pidof $PKG | tr -d '\r')
-          echo "pid after=$PID2"
-          if grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" shots/logcat_api${API}.txt; then echo "CRASH detected"; exit 1; fi
-          [ -n "$PID2" ] || { echo "app process not running"; exit 1; }
-          echo "SMOKE OK"
-          EOS
-          chmod +x smoke.sh
+          cp src/mobile/tool/*.sh src/mobile/tool/*.py .
+          bash ./seed.sh || echo "::warning::seeding failed - signed-in screens will be skipped"
 
       - name: Run emulator + smoke test
         uses: reactivecircus/android-emulator-runner@v2
@@ -221,6 +187,7 @@ jobs:
       - name: Release notes
         run: |
           SHA=$(cat QJarCode.apk.sha256)
+          SIZE=$(stat -c %s QJarCode.apk)
           cat > notes.md <<EOF
           ## QJar~Coder ${{ needs.build.outputs.version }} (Android)
 
@@ -239,6 +206,7 @@ jobs:
           - Notifications and in-app auto-update
 
           version_code: ${{ needs.build.outputs.code }}
+          size: $SIZE bytes
           sha256: \`$SHA\`
           EOF
           cat notes.md
