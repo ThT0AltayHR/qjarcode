@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 
 import 'api.dart';
 import 'app_state.dart';
+import 'certs.dart';
 import 'models.dart';
 import 'updater.dart';
 
@@ -141,6 +142,7 @@ class Notifier {
 void callbackDispatcher() {
   Workmanager().executeTask((task, input) async {
     WidgetsFlutterBinding.ensureInitialized();
+    installExtraRootCertificates();
     final store = SecureStore();
     if (task == kUpdateTask) {
       try {

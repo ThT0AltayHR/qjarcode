@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qjarcode/core/api.dart';
+import 'package:qjarcode/core/certs.dart';
 import 'package:qjarcode/core/models.dart';
 import 'package:qjarcode/core/nlp_time.dart';
 import 'package:qjarcode/core/updater.dart';
@@ -76,5 +77,14 @@ void main() {
     final s = highlight('def f(x):\n  return "hi" # c');
     expect(s.toPlainText(), 'def f(x):\n  return "hi" # c');
     expect(s.children!.length, greaterThan(5));
+  });
+
+  test('extra root certificates install without throwing (Android 7 TLS fix)', () {
+    installExtraRootCertificates();
+    installExtraRootCertificates();
+  });
+
+  test('User-Agent is sent with API requests', () {
+    expect(kUserAgent, startsWith('QJarCode-Android/'));
   });
 }

@@ -49,10 +49,34 @@ def center(b):
     return (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
 
 
+SYSTEM_DIALOGS = ("isn't responding", "yanıt vermiyor", "keeps stopping", "has stopped")
+
+
+def dismiss_system_dialogs(root):
+    """Emulators often show a launcher/System UI ANR dialog over the app; press Wait."""
+    for n in root.iter("node"):
+        if (n.get("package") or "") == "com.qjarcode.app":
+            continue
+        t = (n.get("text") or "").lower()
+        if any(k in t for k in SYSTEM_DIALOGS):
+            for label in ("Wait", "Bekle", "OK", "Close app"):
+                hits = [(m, b) for m, b in find(root, label) if (m.get("package") or "") != "com.qjarcode.app"]
+                if hits:
+                    x, y = center(hits[0][1])
+                    print(f"ui: dismissing system dialog '{t}' via '{label}'")
+                    sh("input", "tap", str(x), str(y))
+                    time.sleep(1.5)
+                    return True
+    return False
+
+
 def wait_for(label, secs):
     end = time.time() + secs
     while True:
-        hits = find(dump(), label)
+        root = dump()
+        if dismiss_system_dialogs(root):
+            root = dump()
+        hits = find(root, label)
         if hits or time.time() > end:
             return hits
         time.sleep(1.5)
@@ -75,7 +99,10 @@ def main():
         sh("input", "tap", str(x), str(y)); return
     if a[0] == "field":
         idx, text = int(a[1]), a[2]
-        fields = sorted([(bounds(n), n) for n in dump().iter("node") if "EditText" in (n.get("class") or "") and bounds(n)], key=lambda t: t[0][1])
+        root = dump()
+        if dismiss_system_dialogs(root):
+            root = dump()
+        fields = sorted([(bounds(n), n) for n in root.iter("node") if "EditText" in (n.get("class") or "") and bounds(n)], key=lambda t: t[0][1])
         if len(fields) <= idx:
             print(f"ui: only {len(fields)} text fields"); sys.exit(1)
         x, y = center(fields[idx][0])

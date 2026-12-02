@@ -8,12 +8,14 @@ import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
 import 'core/api.dart';
+import 'core/certs.dart';
 import 'core/app_state.dart';
 import 'core/notifications.dart';
 import 'core/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installExtraRootCertificates(); // Android 7 lacks the Let's Encrypt roots
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
