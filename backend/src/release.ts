@@ -20,6 +20,7 @@ export interface ReleaseInfo {
 }
 
 const CACHE_TTL = 600; // 10 min
+const MISS_TTL = 60; // no APK release found yet → re-check soon
 const LAST_GOOD_KEY = "release_upstream_last";
 let mem: { at: number; data: Partial<ReleaseInfo> } | null = null;
 
@@ -45,8 +46,8 @@ function splitChangelog(body: string): { tr: string; en: string } {
 
 /** Pulls latest release data from GitHub releases + PyPI JSON. Cached 10 min (Cache API + isolate memory, no KV writes). */
 async function upstream(env: Env): Promise<Partial<ReleaseInfo>> {
-  if (mem && Date.now() - mem.at < CACHE_TTL * 1000) return mem.data;
-  const cacheKey = new Request("https://qjc-cache.internal/release-upstream-v1");
+  if (mem && Date.now() - mem.at < (mem.data.apk_url ? CACHE_TTL : MISS_TTL) * 1000) return mem.data;
+  const cacheKey = new Request("https://qjc-cache.internal/release-upstream-v2");
   const cache = (caches as any).default as Cache;
   try {
     const hit = await cache.match(cacheKey);
@@ -54,7 +55,26 @@ async function upstream(env: Env): Promise<Partial<ReleaseInfo>> {
   } catch {}
   const data: Partial<ReleaseInfo> = {};
   const repo = env.GITHUB_URL.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
-  const gh = fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, { headers: { "User-Agent": "qjc-worker", Accept: "application/vnd.github+json" } })
+  // 1) release.json attached to the latest release (served by GitHub's download CDN,
+  //    not subject to the 60 req/h unauthenticated API limit shared by Worker egress IPs).
+  const manifest = fetch(`${env.GITHUB_URL.replace(/\/$/, "")}/releases/latest/download/release.json`, { headers: { "User-Agent": "qjc-worker" }, redirect: "follow" })
+    .then(async (r) => {
+      if (!r.ok) return false;
+      const m: any = await r.json();
+      if (!m || !m.url || !/^https:\/\//.test(String(m.url))) return false;
+      data.apk_version = String(m.version || "").replace(/^v/i, "");
+      if (Number.isFinite(Number(m.version_code))) data.apk_version_code = Number(m.version_code);
+      data.apk_url = String(m.url);
+      if (Number.isFinite(Number(m.size))) data.apk_size = Number(m.size);
+      if (/^[0-9a-f]{64}$/i.test(String(m.sha256 || ""))) data.apk_sha256 = String(m.sha256).toLowerCase();
+      if (m.min_supported_apk_code != null) data.min_supported_apk_code = Number(m.min_supported_apk_code);
+      if (m.min_supported_cli) data.min_supported_cli = String(m.min_supported_cli);
+      if (m.changelog_tr) data.changelog_tr = String(m.changelog_tr).slice(0, 4000);
+      if (m.changelog_en) data.changelog_en = String(m.changelog_en).slice(0, 4000);
+      return true;
+    }).catch(() => false);
+  // 2) GitHub releases API (fallback when no release.json is attached).
+  const gh = manifest.then((ok) => ok ? undefined : fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, { headers: { "User-Agent": "qjc-worker", Accept: "application/vnd.github+json" } })
     .then(async (r) => {
       if (!r.ok) return;
       const list: any[] = await r.json();
@@ -78,7 +98,7 @@ async function upstream(env: Env): Promise<Partial<ReleaseInfo>> {
       const cl = splitChangelog(body);
       data.changelog_tr = cl.tr;
       data.changelog_en = cl.en;
-    }).catch(() => {});
+    }).catch(() => {}));
   const pypi = fetch("https://pypi.org/pypi/qjarcode/json", { headers: { "User-Agent": "qjc-worker" } })
     .then(async (r) => { if (r.ok) { const j: any = await r.json(); if (j?.info?.version) data.cli_version = String(j.info.version); } })
     .catch(() => {});
@@ -99,7 +119,7 @@ async function upstream(env: Env): Promise<Partial<ReleaseInfo>> {
   } catch {}
   mem = { at: Date.now(), data };
   try {
-    await cache.put(cacheKey, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${CACHE_TTL}` } }));
+    await cache.put(cacheKey, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${data.apk_url ? CACHE_TTL : MISS_TTL}` } }));
   } catch {}
   return data;
 }
@@ -108,7 +128,7 @@ export async function releaseInfo(env: Env): Promise<ReleaseInfo> {
   const base: ReleaseInfo = {
     cli_version: env.CLI_VERSION, apk_version: env.APK_VERSION, apk_version_code: env.APK_VERSION_CODE ? Number(env.APK_VERSION_CODE) : null, apk_url: env.APK_URL,
     apk_sha256: null, apk_size: null, changelog_tr: "", changelog_en: "", min_supported_cli: null, min_supported_apk_code: null,
-    pypi_url: env.PYPI_URL, github_url: env.GITHUB_URL, apk_download_page: env.SITE_URL.replace(/\/$/, "") + "/indir/apk", source: "defaults", checked_at: new Date().toISOString(),
+    pypi_url: env.PYPI_URL, github_url: env.GITHUB_URL, apk_download_page: String(env.SITE_URL || "").replace(/\/$/, "") + "/indir/apk", source: "defaults", checked_at: new Date().toISOString(),
   };
   let kv: Record<string, unknown> | null = null;
   try { kv = (await env.KV.get("release", "json")) as any; } catch {}
