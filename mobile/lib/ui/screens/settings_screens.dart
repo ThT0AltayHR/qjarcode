@@ -600,7 +600,7 @@ class AboutScreen extends StatelessWidget {
     return GlassPage(
       title: context.t('about'),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 40), children: [
-        ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/images/team_banner.png', fit: BoxFit.cover)),
+        ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/images/team_banner.webp', fit: BoxFit.cover)),
         const SizedBox(height: 16),
         GradientText('QJar~Coder', style: displayStyle(30)),
         const SizedBox(height: 4),

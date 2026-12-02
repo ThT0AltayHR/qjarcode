@@ -86,7 +86,9 @@ class Updater {
   static Future<AppVersion> current() async {
     try {
       final m = await _ch.invokeMapMethod<String, dynamic>('appVersion');
-      return AppVersion(asStr(m?['name'], '1.0.0'), asInt(m?['code'], 1));
+      final v = AppVersion(asStr(m?['name'], '1.0.0'), asInt(m?['code'], 1));
+      kUserAgent = 'QJarCode-Android/${v.name}+${v.code} (Flutter; Android)';
+      return v;
     } catch (_) {
       return const AppVersion('1.0.0', 1);
     }

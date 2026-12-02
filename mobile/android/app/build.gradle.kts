@@ -45,6 +45,14 @@ android {
         }
     }
 
+    // Store native libs (libflutter.so, libapp.so, plugin .so) compressed in the
+    // APK: ~20 MB smaller download; Android extracts them on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = if (keyPropsFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")

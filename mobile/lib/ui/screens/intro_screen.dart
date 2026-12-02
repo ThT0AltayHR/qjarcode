@@ -65,8 +65,12 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
         // hero art with slow zoom-in
         AnimatedBuilder(
           animation: _in,
-          builder: (_, child) => Transform.scale(scale: 1.12 - 0.12 * Curves.easeOut.transform(_in.value), child: child),
-          child: Image.asset('assets/images/intro_hero.png', fit: BoxFit.cover, alignment: const Alignment(0, 0.2)),
+          // Lift the art so the mascot's pedestal sits above the subtitle and buttons.
+          builder: (_, child) => Transform.translate(
+            offset: Offset(0, -size.height * 0.07),
+            child: Transform.scale(scale: 1.12 - 0.12 * Curves.easeOut.transform(_in.value), child: child),
+          ),
+          child: Image.asset('assets/images/intro_hero.webp', fit: BoxFit.cover, alignment: const Alignment(0, 0.2)),
         ),
         // readability gradient
         DecoratedBox(
@@ -74,7 +78,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: const [0, 0.32, 0.6, 0.78, 1],
+              stops: const [0, 0.30, 0.56, 0.72, 1],
               colors: [
                 QC.bg.withValues(alpha: 0.85),
                 QC.bg.withValues(alpha: 0.05),

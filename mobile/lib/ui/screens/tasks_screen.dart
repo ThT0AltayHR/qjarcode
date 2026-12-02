@@ -325,7 +325,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     return GlassPage(
       title: context.t('new_task'),
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 40), children: [
-        Center(child: SizedBox(height: 170, child: Image.asset('assets/images/zamanci.png', fit: BoxFit.contain))),
+        Center(child: SizedBox(height: 170, child: Image.asset('assets/images/zamanci.webp', fit: BoxFit.contain))),
         const SizedBox(height: 8),
         GlassField(
           fieldKey: const Key('task_text'),

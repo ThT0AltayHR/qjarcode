@@ -8,6 +8,10 @@ import 'models.dart';
 
 const kApiBase = String.fromEnvironment('QJC_API', defaultValue: 'https://qjc.qjarcode.workers.dev/api');
 
+/// User-Agent sent with every request (Cloudflare blocks some UA-less clients).
+/// Set from the real app version at startup (see Updater.current()).
+String kUserAgent = 'QJarCode-Android/1.0.0 (Flutter; Android)';
+
 class ApiException implements Exception {
   final int status;
   final String code;
@@ -35,6 +39,7 @@ class ApiClient {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-QJC-Client': 'mobile',
+        'User-Agent': kUserAgent,
         if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
       };
 
@@ -105,8 +110,14 @@ class ApiClient {
   }
 
   // ---------------- auth ----------------
-  Future<(String, User)> signup(String email, String password, String name) async {
-    final d = asMap(await req('POST', '/auth/signup', body: {'email': email, 'password': password, 'name': name}));
+  Future<(String, User)> signup(String email, String password, String name, {String deviceName = 'Android'}) async {
+    final d = asMap(await req('POST', '/auth/signup', body: {
+      'email': email,
+      'password': password,
+      'name': name,
+      'client': 'mobile',
+      'device_name': deviceName,
+    }));
     return (asStr(d['token']), User.fromJson(asMap(d['user'])));
   }
 

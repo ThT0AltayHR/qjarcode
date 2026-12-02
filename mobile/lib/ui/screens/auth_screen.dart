@@ -154,7 +154,7 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: DottedBackground(
-        image: 'assets/images/auth_bg.png',
+        image: 'assets/images/auth_bg.webp',
         imageOpacity: 0.9,
         child: SafeArea(
           child: Column(children: [

@@ -10,6 +10,7 @@ import 'app.dart';
 import 'core/api.dart';
 import 'core/app_state.dart';
 import 'core/notifications.dart';
+import 'core/updater.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ Future<void> main() async {
   });
   await initializeDateFormatting('tr');
   await initializeDateFormatting('en');
+  unawaited(Updater.current()); // sets the User-Agent with the real version
   final state = AppState(api: ApiClient(), store: SecureStore());
   runApp(QjcApp(state: state));
   unawaited(state.init());
