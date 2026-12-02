@@ -13,11 +13,14 @@ export interface ReleaseInfo {
   min_supported_apk_code: number | null;
   pypi_url: string;
   github_url: string;
+  /** Friendly site URL that 302-redirects to apk_url (always the latest build). */
+  apk_download_page: string;
   source: string;
   checked_at: string;
 }
 
 const CACHE_TTL = 600; // 10 min
+const LAST_GOOD_KEY = "release_upstream_last";
 let mem: { at: number; data: Partial<ReleaseInfo> } | null = null;
 
 /** Compare dotted versions ("1.2.10" vs "1.2.9"); non-numeric parts compared lexically. */
@@ -80,6 +83,20 @@ async function upstream(env: Env): Promise<Partial<ReleaseInfo>> {
     .then(async (r) => { if (r.ok) { const j: any = await r.json(); if (j?.info?.version) data.cli_version = String(j.info.version); } })
     .catch(() => {});
   await Promise.all([gh, pypi]);
+  // GitHub's unauthenticated API is rate limited per (shared) egress IP. Keep the
+  // last good APK release in KV and fall back to it, so a rate-limited lookup never
+  // regresses the site/app to the wrangler.toml defaults. Written only on change.
+  const APK_KEYS = ["apk_version", "apk_version_code", "apk_url", "apk_size", "apk_sha256", "min_supported_apk_code", "min_supported_cli", "changelog_tr", "changelog_en"] as const;
+  try {
+    const last = (await env.KV.get(LAST_GOOD_KEY, "json")) as Partial<ReleaseInfo> | null;
+    if (data.apk_url) {
+      const snap: any = {};
+      for (const k of APK_KEYS) if ((data as any)[k] !== undefined) snap[k] = (data as any)[k];
+      if (!last || JSON.stringify(last) !== JSON.stringify(snap)) await env.KV.put(LAST_GOOD_KEY, JSON.stringify(snap));
+    } else if (last) {
+      for (const k of APK_KEYS) if ((last as any)[k] !== undefined && (data as any)[k] === undefined) (data as any)[k] = (last as any)[k];
+    }
+  } catch {}
   mem = { at: Date.now(), data };
   try {
     await cache.put(cacheKey, new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${CACHE_TTL}` } }));
@@ -91,7 +108,7 @@ export async function releaseInfo(env: Env): Promise<ReleaseInfo> {
   const base: ReleaseInfo = {
     cli_version: env.CLI_VERSION, apk_version: env.APK_VERSION, apk_version_code: env.APK_VERSION_CODE ? Number(env.APK_VERSION_CODE) : null, apk_url: env.APK_URL,
     apk_sha256: null, apk_size: null, changelog_tr: "", changelog_en: "", min_supported_cli: null, min_supported_apk_code: null,
-    pypi_url: env.PYPI_URL, github_url: env.GITHUB_URL, source: "defaults", checked_at: new Date().toISOString(),
+    pypi_url: env.PYPI_URL, github_url: env.GITHUB_URL, apk_download_page: env.SITE_URL.replace(/\/$/, "") + "/indir/apk", source: "defaults", checked_at: new Date().toISOString(),
   };
   let kv: Record<string, unknown> | null = null;
   try { kv = (await env.KV.get("release", "json")) as any; } catch {}

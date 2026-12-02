@@ -51,6 +51,40 @@ function installBox(cmd = "pip install qjarcode") {
   return `<div class="install glass"><span class="prompt">$</span><code>${e(cmd)}</code><button class="copy" data-copy="${e(cmd)}" type="button">Copy</button></div>`;
 }
 
+// ------------------------------------------------------------------ APK download (friendly URL → latest release asset)
+export const apkHref = (L: Lang) => (L === "tr" ? "/indir/apk" : "/download/apk");
+function fmtSize(bytes: number | null | undefined) {
+  if (!bytes || !Number.isFinite(bytes)) return "";
+  return (bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "") + " MB";
+}
+function apkMetaChips(L: Lang, rel: any) {
+  const size = fmtSize(rel.apk_size);
+  return `<div class="apk-meta">
+      <span class="apk-chip"><small>${T(L, "Sürüm", "Version")}</small><b data-rel="apk_version">v${e(rel.apk_version)}</b>${rel.apk_version_code ? `<em>(${T(L, "kod", "code")} ${e(String(rel.apk_version_code))})</em>` : ""}</span>
+      ${size ? `<span class="apk-chip"><small>${T(L, "Boyut", "Size")}</small><b>${e(size)}</b></span>` : ""}
+      <span class="apk-chip"><small>Android</small><b>7.0 – 16</b></span>
+    </div>
+    ${rel.apk_sha256 ? `<div class="apk-sha"><small>SHA-256</small><code>${e(rel.apk_sha256)}</code><button class="copy" data-copy="${e(rel.apk_sha256)}" type="button">${T(L, "Kopyala", "Copy")}</button></div>` : ""}`;
+}
+function apkPanel(L: Lang, rel: any) {
+  return `<section id="apk" class="apk-section"><div class="container">
+  <div class="apk-panel glass glass-hi reveal">
+    <div class="apk-main">
+      <span class="kicker">${icon("android")}Android APK</span>
+      <h2>${T(L, "QJar~Coder'ı telefonuna kur", "Install QJar~Coder on your phone")}</h2>
+      <p class="muted">${T(L, "Resmî, imzalı sürüm. Sonraki güncellemeler uygulama içinden otomatik gelir.", "Official signed build. Future updates arrive automatically inside the app.")}</p>
+      <a class="btn btn-primary btn-xl" id="apk-download" href="${apkHref(L)}" rel="nofollow">${icon("download")}${T(L, "APK İndir", "Download APK")}</a>
+      ${apkMetaChips(L, rel)}
+    </div>
+    <ol class="apk-steps">
+      <li><b>${T(L, "İndir", "Download")}</b><span>${T(L, "“APK İndir”e dokun; QJarCode.apk İndirilenler klasörüne kaydedilir.", "Tap “Download APK”; QJarCode.apk is saved to Downloads.")}</span></li>
+      <li><b>${T(L, "Bilinmeyen kaynak izni", "Allow unknown sources")}</b><span>${T(L, "Dosyayı aç. Android sorarsa Ayarlar → “Bu kaynaktan izin ver” (Bilinmeyen uygulamaları yükle) seçeneğini aç. Android 7'de: Ayarlar → Güvenlik → Bilinmeyen kaynaklar.", "Open the file. If Android asks, go to Settings → “Allow from this source” (Install unknown apps). On Android 7: Settings → Security → Unknown sources.")}</span></li>
+      <li><b>${T(L, "Yükle ve aç", "Install & open")}</b><span>${T(L, "“Yükle”ye dokun, sonra QJar~Coder'ı aç ve giriş yap. Play Protect uyarısında “Yine de yükle”yi seç.", "Tap “Install”, then open QJar~Coder and sign in. If Play Protect warns, choose “Install anyway”.")}</span></li>
+    </ol>
+  </div>
+</div></section>`;
+}
+
 // ------------------------------------------------------------------ HOME
 export async function homePage(env: Env, L: Lang) {
   const rel = await releaseInfo(env);
@@ -93,6 +127,7 @@ export async function homePage(env: Env, L: Lang) {
       <p class="lead">${T(L, "QJar~Coder planlar, kod yazar, çalıştırır ve test eder. Telefonundan yönet, kendi modelini eğit, görevleri zamanla — sevimli turuncu ajanlar her adımı sana gösterir.", "QJar~Coder plans, writes, runs and tests your code. Control it from your phone, train your own model, schedule tasks — cute orange agents show you every step.")}</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="${href("download", L)}">${icon("download")}${T(L, "Ücretsiz indir", "Download free")}</a>
+        <a class="btn btn-ghost btn-apk" href="${apkHref(L)}" rel="nofollow">${icon("android")}${T(L, "APK İndir", "Download APK")} <span class="ver">v${e(rel.apk_version)}${rel.apk_size ? " · " + e(fmtSize(rel.apk_size)) : ""}</span></a>
         <a class="btn btn-ghost" href="${href("docs", L)}">${icon("book")}${T(L, "Belgeleri oku", "Read the docs")}</a>
       </div>
       ${installBox()}
@@ -194,7 +229,8 @@ function downloadSection(L: Lang, rel: any) {
       <div class="dl glass glass-hi reveal">
         <h3>${icon("android")}Android <span class="ver" data-rel="apk_version">v${e(rel.apk_version)}</span></h3>
         <p>${T(L, "Android 7.0'dan 16'ya kadar. Canlı sohbetler, izin kartları, dosya indirme, görevler.", "Android 7.0 through 16. Live chats, permission cards, file downloads, tasks.")}</p>
-        <a class="btn btn-primary" href="${e(rel.apk_url)}" data-rel-href="apk_url" rel="noopener">${icon("download")}${T(L, "APK indir", "Download APK")}</a>
+        ${apkMetaChips(L, rel)}
+        <a class="btn btn-primary" href="${apkHref(L)}" rel="nofollow">${icon("download")}${T(L, "APK İndir", "Download APK")}</a>
       </div>
       <div class="dl glass glass-hi reveal">
         <h3>${icon("github")}GitHub</h3>
@@ -266,7 +302,9 @@ export async function downloadPage(env: Env, L: Lang) {
   <img class="mascot-top" src="/img/m/carry.webp" alt="" width="120" height="120">
   <h1>${T(L, 'QJC\'yi <span class="grad">indir</span>', 'Get <span class="grad">QJC</span>')}</h1>
   <p>${T(L, "Ücretsiz. Tek komut. Terminal ve telefon için.", "Free. One command. For terminal and phone.")}</p>
+  <div class="cta-row" style="justify-content:center"><a class="btn btn-primary btn-xl" href="${apkHref(L)}" rel="nofollow">${icon("download")}${T(L, "APK İndir", "Download APK")} <span class="ver ver-dark">v${e(rel.apk_version)}${rel.apk_size ? " · " + e(fmtSize(rel.apk_size)) : ""}</span></a><a class="btn btn-ghost" href="#apk">${T(L, "Kurulum adımları", "Install steps")}</a></div>
 </div></section>
+${apkPanel(L, rel)}
 ${downloadSection(L, rel)}
 <section style="padding-top:0"><div class="container">
   <div class="split">
@@ -278,7 +316,7 @@ ${downloadSection(L, rel)}
       </div></div>
     <div class="glass panel"><h2>${icon("android")}${T(L, "Android kurulumu", "Android setup")}</h2>
       <div class="steps">
-        <div class="step glass"><h3>${T(L, "APK'yı indir", "Download the APK")}</h3><p>${T(L, "Yukarıdaki düğmeyle en son sürümü indir.", "Download the latest build with the button above.")}</p></div>
+        <div class="step glass"><h3>${T(L, "APK'yı indir", "Download the APK")}</h3><p>${T(L, "Yukarıdaki “APK İndir” düğmesiyle en son sürümü indir.", "Download the latest build with the “Download APK” button above.")}</p></div>
         <div class="step glass"><h3>${T(L, "Yüklemeye izin ver", "Allow install")}</h3><p>${T(L, "Android sorarsa “Bilinmeyen uygulamaları yükle” iznini ver. Uygulama sonraki güncellemeleri kendisi indirir.", "If Android asks, allow “Install unknown apps”. The app downloads future updates itself.")}</p></div>
         <div class="step glass"><h3>${T(L, "Terminali eşleştir", "Pair your terminal")}</h3><p>${T(L, "Profil → Terminal eşleştir: Terminal ID + PIN.", "Profile → Pair terminal: Terminal ID + PIN.")}</p></div>
       </div></div>
@@ -376,10 +414,11 @@ export async function mobilePage(env: Env, L: Lang) {
     <span class="eyebrow"><b>Android</b> 7.0 – 16</span>
     <h1>${T(L, 'Terminalin <span class="grad">cebinde</span>.', 'Your terminal, <span class="grad">in your pocket</span>.')}</h1>
     <p class="lead">${T(L, "QJarCode mobil uygulaması terminal sohbetlerini canlı gösterir, izin isteklerini onaylatır, dosyaları indirir ve görev göndermeni sağlar.", "The QJarCode mobile app shows terminal chats live, lets you approve permission requests, download files and send tasks.")}</p>
-    <div class="cta-row"><a class="btn btn-primary" href="${e(rel.apk_url)}" rel="noopener">${icon("download")}${T(L, "APK indir", "Download APK")} <span class="ver" style="background:rgba(0,0,0,.15);color:#160b02">v${e(rel.apk_version)}</span></a><a class="btn btn-ghost" href="${href("docs", L)}/${T(L, "mobil-eslestirme", "mobile-pairing")}">${T(L, "Eşleştirme rehberi", "Pairing guide")}</a></div>
+    <div class="cta-row"><a class="btn btn-primary btn-xl" href="${apkHref(L)}" rel="nofollow">${icon("download")}${T(L, "APK İndir", "Download APK")} <span class="ver ver-dark">v${e(rel.apk_version)}${rel.apk_size ? " · " + e(fmtSize(rel.apk_size)) : ""}</span></a><a class="btn btn-ghost" href="${href("docs", L)}/${T(L, "mobil-eslestirme", "mobile-pairing")}">${T(L, "Eşleştirme rehberi", "Pairing guide")}</a></div>
   </div>
   <div class="hero-art"><div class="hero-frame glass glass-hi"><img src="/img/mobile.webp" alt="${T(L, "Telefon ve dizüstü arasında bağlantı", "Phone connected to laptop")}" width="1200" height="900" style="aspect-ratio:4/3"></div></div>
 </div></section>
+${apkPanel(L, rel)}
 <section style="padding-top:10px"><div class="container"><div class="cards">
   ${[["phone", "Cam dock", "Glass dock", "Sohbetler, Görevler, Dosyalar, Bildirimler ve Profil — büyüme efektli.", "Chats, Tasks, Files, Notifications and Profile — with a magnify effect."],
      ["terminal", "Canlı terminal sohbetleri", "Live terminal chats", "Terminal ikonuyla işaretli, çevrimiçi göstergeli.", "Marked with a terminal icon, with an online indicator."],
@@ -391,7 +430,7 @@ export async function mobilePage(env: Env, L: Lang) {
      ["globe", "Türkçe & English", "Türkçe & English", "Türkçe varsayılan, tek dokunuşla İngilizce.", "Turkish by default, English with one tap."]]
     .map(([ic, a, b, c, d]) => `<article class="card glass reveal"><div class="ico">${icon(ic)}</div><h3>${T(L, a, b)}</h3><p>${T(L, c, d)}</p></article>`).join("")}
 </div></div></section>`;
-  return page({ lang: L, siteUrl: env.SITE_URL, title: T(L, "Mobil uygulama — QJarCode Android", "Mobile app — QJarCode for Android"), description: T(L, "QJarCode Android uygulaması: terminal sohbetlerini canlı izle, izinleri onayla, dosya indir, görev zamanla. Android 7–16.", "QJarCode Android app: follow terminal chats live, approve permissions, download files, schedule tasks. Android 7–16."), path: href("mobile", L), altPath: href("mobile", other(L)), active: "mobile", body, jsonld: [{ ...softwareLd(env, L, rel.apk_version), operatingSystem: "Android 7.0+", downloadUrl: rel.apk_url }] });
+  return page({ lang: L, siteUrl: env.SITE_URL, title: T(L, "Mobil uygulama — QJarCode Android", "Mobile app — QJarCode for Android"), description: T(L, "QJarCode Android uygulaması: terminal sohbetlerini canlı izle, izinleri onayla, dosya indir, görev zamanla. Android 7–16.", "QJarCode Android app: follow terminal chats live, approve permissions, download files, schedule tasks. Android 7–16."), path: href("mobile", L), altPath: href("mobile", other(L)), active: "mobile", body, jsonld: [{ ...softwareLd(env, L, rel.apk_version), operatingSystem: "Android 7.0+", downloadUrl: env.SITE_URL + apkHref(L), ...(rel.apk_size ? { fileSize: fmtSize(rel.apk_size) } : {}) }] });
 }
 
 // ------------------------------------------------------------------ TRAINING

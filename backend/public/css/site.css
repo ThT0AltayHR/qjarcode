@@ -327,3 +327,32 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 50px 0 40
 .reveal.in { opacity: 1; transform: none; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); padding: 12px 18px; border-radius: 14px; z-index: 99; transition: transform .3s; }
 .toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ---------- APK download panel ---------- */
+.btn-xl { padding: 17px 28px; font-size: 1.08rem; border-radius: 16px; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.ver-dark { background: rgba(0,0,0,.16); color: #160b02; }
+.btn-apk .ver { margin-left: 2px; }
+.apk-section { padding-top: 10px; }
+.apk-panel { display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; padding: 36px; border-radius: 28px; position: relative; overflow: hidden; }
+.apk-panel::after { content: ""; position: absolute; z-index: 0; inset: -40% auto auto -20%; width: 520px; height: 520px; background: radial-gradient(closest-side, rgba(255,122,26,.22), transparent 70%); pointer-events: none; }
+.apk-main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.apk-main .kicker { display: inline-flex; align-items: center; gap: 8px; }
+.apk-main .kicker svg { width: 18px; height: 18px; }
+.apk-main h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.apk-main p { margin: 0; }
+.apk-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.apk-chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); font-size: .9rem; }
+.apk-chip small { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.apk-chip b { font-family: var(--mono); color: var(--o2); font-weight: 600; }
+.apk-chip em { font-style: normal; color: var(--muted); font-size: .8rem; font-family: var(--mono); }
+.apk-sha { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 10px 10px 14px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid var(--line); }
+.apk-sha small { color: var(--muted); font-size: .72rem; letter-spacing: .06em; flex: none; }
+.apk-sha code { flex: 1; min-width: 0; font-size: .78rem; color: var(--text); overflow-wrap: anywhere; word-break: break-all; }
+.apk-steps { position: relative; z-index: 1; list-style: none; counter-reset: a; margin: 0; padding: 0; display: grid; gap: 12px; align-content: center; }
+.apk-steps li { counter-increment: a; position: relative; padding: 16px 18px 16px 62px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.apk-steps li::before { content: counter(a); position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: #140a02; background: var(--grad); box-shadow: 0 6px 18px -6px rgba(255,122,26,.7); }
+.apk-steps li span { color: var(--muted); font-size: .93rem; line-height: 1.5; }
+.dl .apk-meta { margin-top: 2px; }
+.dl .apk-sha code { font-size: .7rem; }
+@media (max-width: 900px) { .apk-panel { grid-template-columns: 1fr; padding: 24px; gap: 22px; } }

@@ -1,6 +1,7 @@
 import { handleApi } from "./api";
 import { runCron } from "./cron";
 import { Env } from "./util";
+import { releaseInfo } from "./release";
 import { STATIC } from "./generated/static";
 import { Lang, PAGES } from "./site/layout";
 import {
@@ -20,6 +21,8 @@ function html(body: string, status = 200): Response {
   return new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY_HEADERS } });
 }
 
+const APK_PATHS = new Set(["/indir/apk", "/download/apk", "/mobil/apk", "/mobile/apk", "/apk", "/qjarcode.apk", "/en/download/apk"]);
+
 // path -> [pageKey, lang]
 const PAGE_BY_PATH = new Map<string, [string, Lang]>();
 for (const [k, v] of Object.entries(PAGES)) {
@@ -35,6 +38,12 @@ async function site(req: Request, env: Env, url: URL): Promise<Response> {
   if (path === "/manifest.webmanifest") return new Response(JSON.stringify(manifest()), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" } });
   if (path === "/favicon.ico") return Response.redirect(url.origin + "/img/fav64.png", 301);
   if (path === "/en/") return Response.redirect(url.origin + "/en", 301);
+  // Friendly APK links → latest GitHub release asset (resolved from /api/release/latest data).
+  if (APK_PATHS.has(path.toLowerCase())) {
+    let target = env.APK_URL;
+    try { const rel = await releaseInfo(env); if (rel.apk_url && /^https:\/\//.test(rel.apk_url)) target = rel.apk_url; } catch {}
+    return new Response(null, { status: 302, headers: { Location: target, "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...SECURITY_HEADERS } });
+  }
 
   const hit = PAGE_BY_PATH.get(path);
   if (hit) {
