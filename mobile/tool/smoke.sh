@@ -15,6 +15,8 @@ adb wait-for-device
 adb install -r -g QJarCode.apk || adb install -r QJarCode.apk || fail "install"
 adb shell pm list packages | grep -q "$PKG" || fail "package missing"
 adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+# Pixel Launcher (google_apis images) ANRs under CI load and steals focus.
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity
 sleep 10
